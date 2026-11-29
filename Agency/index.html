@@ -227,11 +227,11 @@ tbody tr:hover{background:#fbfdff}
     </div>
     <div class="modalBd">
       <div class="grid2">
-        <div class="field"><label class="label">Email</label><input id="oneEmail" placeholder="name@example.com" /></div>
+        <div class="field"><label class="label">Email</label><input id="oneEmail" placeholder="name@example.com" /><small id="emailRequestHint" class="hidden" style="display:block;margin-top:7px;color:var(--muted)">تغيير Email يتطلب موافقة Owner عبر Telegram.</small></div>
         <div class="field"><label class="label">Password</label><input id="onePass" placeholder="password" /></div>
       </div>
       <div class="grid2">
-        <div class="field"><label class="label">Passport</label><input id="onePassport" placeholder="AA123456" /></div>
+        <div class="field"><label class="label">Passport</label><input id="onePassport" placeholder="AA123456" /><small id="passportRequestHint" class="hidden" style="display:block;margin-top:7px;color:var(--muted)">تغيير Passport يتطلب موافقة Owner عبر Telegram.</small></div>
         <div class="field hidden" id="oneStatusField"><label class="label">Status</label><select id="oneStatus"><option>Done</option><option>In Progress</option><option>Rejected</option><option selected>Pending</option></select></div>
         <div class="field hidden" id="oneTypeField"><label class="label">Type</label><select id="oneType"><option value="">—</option><option>Appointment</option><option>Waiting list</option></select></div>
       </div>
@@ -239,6 +239,7 @@ tbody tr:hover{background:#fbfdff}
     <div class="modalFt">
       <button class="btn" onclick="UI.closeOne()">Cancel</button>
       <button class="btn primary" id="btnSaveOne">Save</button>
+      <button class="btn danger hidden" id="btnDeleteOne">Request Delete</button>
     </div>
   </div>
 </div>
@@ -409,8 +410,8 @@ tbody tr:hover{background:#fbfdff}
         <td><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
         <td>${typeBadge}</td>
         <td><div class="actions">
-          <button class="btn" onclick="UI.openEdit('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Edit</button>
-          <button class="btn danger" onclick="UI.del('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Delete</button>
+          <button class="btn" onclick="UI.openEdit('${encodeURIComponent(a.email||"").replace(/'/g,"%27")}','${encodeURIComponent(a.passport||"").replace(/'/g,"%27")}')">Edit</button>
+          <button class="btn danger" onclick="UI.del('${encodeURIComponent(a.email||"").replace(/'/g,"%27")}','${encodeURIComponent(a.passport||"").replace(/'/g,"%27")}')">Request Delete</button>
         </div></td>
       </tr>`;
     }).join("");
@@ -455,28 +456,62 @@ tbody tr:hover{background:#fbfdff}
       if(res.agency) S.agency = norm(res.agency);
       renderMonthFilter(); updateSessionInfo(); renderAccounts(); persistUiState();
     },
-    openAddOne(){ if(!S.agency) return toast('Account','سجل الدخول أولاً'); UI._oneMode="add"; $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:"",passport:""}; $("oneTitle").textContent='Add Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=''; $("onePass").value=''; $("onePassport").value=''; $("oneStatus").value='Pending'; $("oneType").value=''; $("modalOne").classList.add('show'); },
+    openAddOne(){ if(!S.agency) return toast('Account','سجل الدخول أولاً'); UI._oneMode="add"; $("passportRequestHint").classList.add("hidden"); $("emailRequestHint").classList.add("hidden"); $("btnDeleteOne").classList.add("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:"",passport:""}; $("oneTitle").textContent='Add Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=''; $("onePass").value=''; $("onePassport").value=''; $("oneStatus").value='Pending'; $("oneType").value=''; $("modalOne").classList.add('show'); },
     openEdit(emailEnc, passportEnc){
       const email=decodeURIComponent(emailEnc||''), passport=decodeURIComponent(passportEnc||'');
       const a=S.accounts.find(x=>normEmail(x.email)===normEmail(email)&&normPassport(x.passport)===normPassport(passport)); if(!a) return;
-      UI._oneMode="edit"; $("oneStatusField").classList.remove("hidden"); $("oneTypeField").classList.remove("hidden"); UI._oneMatch={email:a.email,passport:a.passport}; $("oneTitle").textContent='Edit Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=a.email||''; $("onePass").value=a.password||''; $("onePassport").value=a.passport||''; $("oneStatus").value=statusValue(a.status); $("oneType").value=typeValue(a.type); $("modalOne").classList.add('show');
+      UI._oneMode="edit"; $("passportRequestHint").classList.remove("hidden"); $("emailRequestHint").classList.remove("hidden"); $("btnDeleteOne").classList.remove("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:a.email,passport:a.passport}; $("oneTitle").textContent='Edit Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=a.email||''; $("onePass").value=a.password||''; $("onePassport").value=a.passport||''; $("oneStatus").value=statusValue(a.status); $("oneType").value=typeValue(a.type); $("modalOne").classList.add('show');
     },
     closeOne(){ $("modalOne").classList.remove('show'); },
     async saveOne(){
-      const payload={email:norm($("oneEmail").value),password:norm($("onePass").value),passport:norm($("onePassport").value),status:UI._oneMode==="add"?"Pending":$("oneStatus").value,type:UI._oneMode==="add"?"":typeValue($("oneType").value)};
+      if(UI._savingOne) return;
+      const payload={email:norm($("oneEmail").value),password:norm($("onePass").value),passport:norm($("onePassport").value)};
       if(!isValidEmail(payload.email)) return toast('Account','Email غير صالح');
       if(!isValidPassport(payload.passport)) return toast('Account','Passport غير صالح');
-      let res;
-      if(UI._oneMode==="add") res=await API.addAccount(payload);
-      else res=await API.editAccount({...payload,matchEmail:UI._oneMatch.email,matchPassport:UI._oneMatch.passport});
-      if(!res.ok) return toast('Account',res.error||'Failed');
-      UI.closeOne(); await UI.loadAccounts(); toast('Account','تم الحفظ');
+      const edit=UI._oneMode==="edit", match={...UI._oneMatch};
+      const current=edit?S.accounts.find(a=>normEmail(a.email)===normEmail(match.email)&&normPassport(a.passport)===normPassport(match.passport)):null;
+      if(edit&&!current) return toast('Account','حدّث قائمة الحسابات أولاً');
+      const emailChanged=edit&&payload.email!==norm(current.email);
+      const passportChanged=edit&&normPassport(payload.passport)!==normPassport(current.passport);
+      const passwordChanged=edit&&payload.password!==norm(current.password);
+      const requested=emailChanged||passportChanged;
+      if((!edit||passwordChanged)&&!payload.password) return toast('Account','Password مطلوب');
+      if(requested&&passwordChanged) return toast('Account','احفظ Password وحده أولاً، ثم أرسل طلب تغيير Email أو Passport.');
+      if(requested&&!confirm('إرسال طلب التغيير إلى Owner عبر Telegram؟ لن يتغير Email أو Passport حتى ينفذه Owner.')) return;
+      UI._savingOne=true; $("btnSaveOne").disabled=true; $("btnDeleteOne").disabled=true;
+      try {
+        const res=edit?await API.editAccount({...payload,matchEmail:match.email,matchPassport:match.passport}):await API.addAccount(payload);
+        if(!res.ok) return toast('Account',res.error||'Failed');
+        if(requested){
+          const expected=emailChanged&&passportChanged?"email_passport_change":emailChanged?"email_change":"passport_change";
+          if(res.requested!==true||res.updated!==false||res.requestType!==expected) return toast('Account','استجابة غير متوقعة. تحقق من إصدار Worker ثم حدّث القائمة.');
+          UI.closeOne(); toast('Account','تم إرسال طلب التغيير إلى Owner عبر Telegram. الحساب لم يتغير.');
+          return;
+        }
+        UI.closeOne(); await UI.loadAccounts(); toast('Account','تم الحفظ');
+      } finally { UI._savingOne=false; $("btnSaveOne").disabled=false; $("btnDeleteOne").disabled=false; }
     },
+    async deleteOne(){
+      if(UI._oneMode!=="edit"||UI._savingOne) return;
+      const match={...UI._oneMatch};
+      $("btnDeleteOne").disabled=true;
+      try { if(await UI.del(encodeURIComponent(match.email),encodeURIComponent(match.passport))) UI.closeOne(); }
+      finally { $("btnDeleteOne").disabled=false; }
+    },
+    _deleteRequests: new Set(),
     async del(emailEnc, passportEnc){
       const email=decodeURIComponent(emailEnc||''), passport=decodeURIComponent(passportEnc||'');
-      if(!confirm(`Delete ${email}?`)) return;
-      const res=await API.delAccount({email,passport}); if(!res.ok) return toast('Delete',res.error||'Failed');
-      await UI.loadAccounts(); toast('Delete','تم الحذف');
+      const key=JSON.stringify([normEmail(email),normPassport(passport)]);
+      if(UI._deleteRequests.has(key)) return toast('Delete','طلب الحذف قيد الإرسال');
+      if(!confirm(`إرسال طلب حذف ${email} إلى Owner؟ لن يتم حذف الحساب مباشرة.`)) return;
+      UI._deleteRequests.add(key);
+      try {
+        const res=await API.delAccount({email,passport});
+        if(!res.ok) return toast('Delete',res.error||'Failed');
+        if(res.requested!==true || res.deleted!==false) return toast('Delete','استجابة غير متوقعة. تحقق من إصدار Worker ثم حدّث القائمة.');
+        toast('Delete','تم إرسال طلب الحذف إلى Owner عبر Telegram');
+        return true;
+      } finally { UI._deleteRequests.delete(key); }
     },
     openBulk(){ if(!S.agency) return toast('Bulk','سجل الدخول أولاً'); $("bulkText").value=''; $("bulkStats").textContent='—'; $("bulkList").innerHTML=''; $("btnBulkAdd").disabled=true; S.bulkParsed=[]; $("modalBulk").classList.add('show'); },
     closeBulk(){ $("modalBulk").classList.remove('show'); },
@@ -508,6 +543,7 @@ tbody tr:hover{background:#fbfdff}
   $("btnParse").onclick=UI.parseBulk;
   $("btnBulkAdd").onclick=UI.bulkAdd;
   $("btnSaveOne").onclick=UI.saveOne;
+  $("btnDeleteOne").onclick=UI.deleteOne;
   $("inSearch").addEventListener('input', renderAccounts);
   $("selStatusFilter").addEventListener('change', renderAccounts);
   $("selMonthFilter").addEventListener('change', (e)=>{ S.monthFilter=e.target.value||currentMonthKey(); if(S.monthFilter!=="all" && S.monthFilter!==currentMonthKey()) $("selStatusFilter").value=""; persistUiState(); renderAccounts(); });
