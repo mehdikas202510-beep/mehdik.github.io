@@ -26,6 +26,7 @@ button,input,select,textarea{font:inherit}
 .sidebar{position:sticky;top:20px;padding:18px}
 @media (max-width:1150px){.sidebar{position:static}}
 .brand{display:flex;align-items:center;gap:14px;padding:6px 2px 18px}
+.logo{width:48px;height:48px;border-radius:18px;background:linear-gradient(135deg,#0ea5e9,#2563eb 55%,#4338ca);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 30px rgba(37,99,235,.22)}
 .brand h1{margin:0;font-size:20px}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .badgeRow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
@@ -84,6 +85,7 @@ tbody tr:hover{background:#fbfdff}
 .auth-wrap{width:min(460px,100%)}
 .auth-card{padding:28px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.95);border-radius:28px;box-shadow:0 24px 60px rgba(15,23,42,.10)}
 .auth-brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.auth-brand .logo{width:56px;height:56px;border-radius:20px}
 .auth-brand h1{margin:0;font-size:24px}
 .auth-brand p{margin:6px 0 0;color:var(--muted);font-size:13px}
 .auth-stack{display:grid;gap:14px}
@@ -100,14 +102,6 @@ tbody tr:hover{background:#fbfdff}
 .sessionLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
 .sessionLine span{font-size:12px;color:var(--muted)}
 .sessionLine b{font-size:13px}
-
-.profileAvatar{display:block;flex:0 0 auto;object-fit:cover;object-position:center;border-radius:50%;border:3px solid #fff;background:#eff6ff;box-shadow:0 0 0 1px #bfdbfe,0 8px 22px rgba(37,99,235,.14)}
-.loginAvatar{width:86px;height:86px}.sidebarAvatar{width:58px;height:58px}.setupAvatar{width:132px;height:132px;margin:0 auto 18px}
-.auth-brand{justify-content:center;flex-direction:column;text-align:center;gap:14px}
-.profilePlaceholder{width:132px;height:132px;margin:0 auto 18px;border:2px dashed #bfdbfe;border-radius:50%;display:grid;place-items:center;background:#eff6ff;color:#64748b;font-size:13px}
-.profileHint{font-size:13px;color:var(--muted);line-height:1.7;text-align:center;margin:0 0 18px}
-.profileError{color:var(--danger);font-size:13px;text-align:center;line-height:1.6;min-height:20px;margin:8px 0;overflow-wrap:anywhere}
-.profileName{text-align:center;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -116,10 +110,10 @@ tbody tr:hover{background:#fbfdff}
   <div class="auth-wrap">
     <div class="auth-card" id="loginView">
       <div class="auth-brand">
-        <img id="loginAvatar" class="profileAvatar loginAvatar hidden" alt="صورة المستخدم" />
+        <div class="logo"></div>
         <div>
           <h1>Agency Panel</h1>
-
+          <p class="apiHost">…</p>
         </div>
       </div>
       <div class="auth-stack">
@@ -139,19 +133,6 @@ tbody tr:hover{background:#fbfdff}
         <span class="auth-status"><span class="dot"></span><span id="authStageLabel">Secure Access</span></span>
       </div>
     </div>
-    <div class="auth-card hidden" id="profileView">
-      <div class="auth-brand"><div><h1 id="profileTitle">الصورة الشخصية</h1><p class="profileName" id="profileName"></p></div></div>
-      <img id="setupAvatar" class="profileAvatar setupAvatar hidden" alt="معاينة الصورة" />
-      <div id="profilePlaceholder" class="profilePlaceholder">اختر صورة</div>
-      <p id="profileHint" class="profileHint">يجب رفع صورة شخصية مرة واحدة قبل الدخول إلى لوحة الوكالة.</p>
-      <div class="field"><label class="label" for="profileFile">الصورة الشخصية (JPG / PNG / WebP)</label><input id="profileFile" type="file" accept="image/jpeg,image/png,image/webp" /></div>
-      <p id="profileError" class="profileError" role="status"></p>
-      <div class="auth-actions">
-        <button class="btn primary" id="btnSaveProfile" disabled>حفظ الصورة والمتابعة</button>
-        <button class="btn hidden" id="btnCancelProfile">إلغاء</button>
-        <button class="btn danger" id="btnProfileLogout">Logout</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -159,10 +140,10 @@ tbody tr:hover{background:#fbfdff}
   <div class="shell">
     <aside class="card sidebar">
       <div class="brand">
-        <img id="sidebarAvatar" class="profileAvatar sidebarAvatar hidden" alt="صورة المستخدم" />
+        <div class="logo"></div>
         <div>
           <h1>Agency Panel</h1>
-
+          <p class="apiHost">…</p>
         </div>
       </div>
       <div class="badgeRow">
@@ -183,7 +164,6 @@ tbody tr:hover{background:#fbfdff}
           <div class="sessionLine"><span>Expires</span><b id="sessionExpiry">20 min</b></div>
         </div>
         <div class="sideActions">
-          <button class="btn" id="btnChangeProfile" disabled>تغيير الصورة الشخصية</button>
           <button class="btn danger" id="btnLogout" disabled>Logout</button>
         </div>
       </div>
@@ -295,15 +275,15 @@ tbody tr:hover{background:#fbfdff}
 (() => {
   const API_BASE = (document.body?.dataset?.apiBase || "https://api.italiaservizi.site").replace(/\/$/, "");
   const AGENCY_BASE = API_BASE + "/agency";
+  document.querySelectorAll(".apiHost").forEach((el)=>el.textContent = API_BASE);
   const STORAGE_KEY = "agency-panel-safe-ui:v2";
   const VALID_STATUSES = ["Done","In Progress","Rejected","Pending"];
   const STATUS_PRIORITY = {"Done":0,"In Progress":1,"Rejected":2,"Pending":3};
-  const S = { profileImage:"", profileDraft:"", profileEditing:false, profileBusy:false, loginBusy:false, authenticated:false, csrfToken:"", loginUser:"", agency:"", sessionExpiresAt:0, accounts:[], monthFilter:"", bulkParsed:[] };
+  const S = { authenticated:false, csrfToken:"", loginUser:"", agency:"", sessionExpiresAt:0, accounts:[], monthFilter:"", bulkParsed:[] };
 
   const $ = (id) => document.getElementById(id);
   const norm = (s) => String(s || "").trim();
   const normEmail = (s) => norm(s).toLowerCase();
-  const encodeArg = (s) => encodeURIComponent(s).replace(/'/g,"%27");
   const normPassport = (s) => norm(s).toUpperCase();
   const statusValue = (s) => VALID_STATUSES.includes(norm(s)) ? norm(s) : "Pending";
   const typeValue = (t) => { const v = norm(t).toLowerCase(); if(v === "appointment") return "Appointment"; if(v === "waiting list" || v === "waitinglist") return "Waiting list"; return ""; };
@@ -317,62 +297,11 @@ tbody tr:hover{background:#fbfdff}
   function persistUiState(){ sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ monthFilter:S.monthFilter, loginUser:S.loginUser })); }
   function restoreUiState(){ try { const raw=sessionStorage.getItem(STORAGE_KEY); if(!raw) return; const d=JSON.parse(raw); S.monthFilter=norm(d.monthFilter); S.loginUser=norm(d.loginUser); $("inUser").value=S.loginUser; } catch(_){} }
 
-  // Cache is only a visual preview on this browser; it never authenticates a user.
-  // No password, token, or credential hash is stored alongside the photo.
-  const PROFILE_CACHE_KEY = "agency-panel-avatar-cache:v1";
-  const validAvatar = (image) => typeof image === "string" && image.length <= 200*1024 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image);
-  function setAvatar(id,image){
-    const el=$(id), valid=validAvatar(image);
-    if(valid) el.src=image; else el.removeAttribute("src");
-    el.classList.toggle("hidden",!valid);
-  }
-  function readAvatarCache(){
-    try {const x=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||"[]");return Array.isArray(x)?x:[];}catch(_){return [];}
-  }
-  function cacheAvatar(user,image){
-    if(!user||!validAvatar(image)) return;
-    try { const list=readAvatarCache().filter(a=>a&&a.user!==user);localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify([{user,image},...list].slice(0,8))); }catch(_){}
-  }
-  function refreshLoginAvatar(){
-    const user=norm($("inUser").value);
-    const entry=readAvatarCache().find(a=>a?.user===user);
-    setAvatar("loginAvatar",user&&norm($("inPass").value)?entry?.image:"");
-  }
-  function showProfileView(editing=false){
-    S.profileEditing=editing; S.profileDraft="";
-    $("appShell").classList.add("hidden"); $("authShell").classList.remove("hidden");
-    $("loginView").classList.add("hidden"); $("profileView").classList.remove("hidden");
-    $("profileName").textContent=S.loginUser;
-    $("profileTitle").textContent=editing?"تغيير الصورة الشخصية":"إعداد الصورة الشخصية";
-    $("profileHint").textContent=editing?"اختر صورة جديدة لحسابك.":"يجب رفع صورة شخصية مرة واحدة قبل الدخول إلى لوحة الوكالة.";
-    $("btnCancelProfile").classList.toggle("hidden",!editing);
-    $("profileFile").value=""; $("profileError").textContent=""; $("btnSaveProfile").disabled=true;
-    setAvatar("setupAvatar",S.profileImage); $("profilePlaceholder").classList.toggle("hidden",validAvatar(S.profileImage));
-  }
-  async function prepareProfilePhoto(file){
-    if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("اختر صورة JPG أو PNG أو WebP.");
-    if(file.size>10*1024*1024) throw new Error("حجم الملف الأصلي يجب ألا يتجاوز 10 MB.");
-    const url=URL.createObjectURL(file);
-    try {
-      const img=new Image(); img.src=url; await img.decode();
-      if(!img.naturalWidth||!img.naturalHeight) throw new Error("الصورة غير صالحة.");
-      const canvas=document.createElement("canvas"); canvas.width=canvas.height=256;
-      const ctx=canvas.getContext("2d"); if(!ctx) throw new Error("تعذر معالجة الصورة.");
-      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,256,256);
-      const side=Math.min(img.naturalWidth,img.naturalHeight);
-      ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);
-      const data=canvas.toDataURL("image/jpeg",0.85);
-      if(!validAvatar(data)) throw new Error("تعذر تجهيز الصورة، اختر صورة أصغر.");
-      return data;
-    }finally{URL.revokeObjectURL(url);}
-  }
   function showLoginView(clearPass=false){
     $("authShell").classList.remove("hidden");
     $("loginView").classList.remove("hidden");
-    $("profileView").classList.add("hidden");
     $("authStageLabel").textContent = "Secure Access";
     if(clearPass) $("inPass").value = "";
-    refreshLoginAvatar();
   }
 
   function updateSessionInfo(){
@@ -391,8 +320,6 @@ tbody tr:hover{background:#fbfdff}
   function setAuthState(authed){
     S.authenticated = !!authed;
     $("btnLogout").disabled = !authed;
-    $("btnChangeProfile").disabled = !authed;
-    if(authed){ $("profileView").classList.add("hidden"); setAvatar("sidebarAvatar",S.profileImage); }
     ["btnRefresh","btnBulk","btnAddOne","fixedAgency","inSearch","selStatusFilter","selMonthFilter"].forEach(id=>$(id).disabled=!authed);
     $("pillText").textContent = authed ? "Authenticated" : "Secure Session";
     $("authState").textContent = authed ? "Agency" : "Guest";
@@ -451,7 +378,6 @@ tbody tr:hover{background:#fbfdff}
     startAuth:(user,pass)=>apiFetch(AGENCY_BASE+"/auth/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user,pass})}),
     session:()=>apiFetch(AGENCY_BASE+"/session"),
     logout:()=>apiFetch(AGENCY_BASE+"/logout",{method:"POST"}),
-    saveProfile:(image)=>apiFetch(AGENCY_BASE+"/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})}),
     accounts:()=>apiFetch(AGENCY_BASE+"/accounts"),
     addAccount:(payload)=>apiFetch(AGENCY_BASE+"/account",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),
     editAccount:(payload)=>apiFetch(AGENCY_BASE+"/account",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),
@@ -494,8 +420,8 @@ tbody tr:hover{background:#fbfdff}
         <td><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
         <td>${typeBadge}</td>
         <td><div class="actions">
-          <button class="btn" onclick="UI.openEdit('${encodeArg(a.email||"")}','${encodeArg(a.passport||"")}')">Edit</button>
-          <button class="btn danger" onclick="UI.del('${encodeArg(a.email||"")}','${encodeArg(a.passport||"")}')">Delete</button>
+          <button class="btn" onclick="UI.openEdit('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Edit</button>
+          <button class="btn danger" onclick="UI.del('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Delete</button>
         </div></td>
       </tr>`;
     }).join("");
@@ -504,66 +430,38 @@ tbody tr:hover{background:#fbfdff}
   const UI = {
     _oneMode:"add", _oneMatch:{email:"",passport:""},
     async logout(){
-      if(S.profileBusy) return;
-      const res=await API.logout();
-      if(!res.ok && res.error!=="Unauthorized") return toast('Logout',res.error||'Failed');
-      S.csrfToken=""; S.sessionExpiresAt=0; S.accounts=[]; S.agency=""; S.loginUser=""; S.profileImage=""; S.profileDraft=""; S.profileEditing=false; S.monthFilter=currentMonthKey();
+      await API.logout();
+      S.csrfToken=""; S.sessionExpiresAt=0; S.accounts=[]; S.agency=""; S.loginUser=""; S.monthFilter=currentMonthKey();
       sessionStorage.removeItem(STORAGE_KEY);
-      setAvatar("sidebarAvatar","");setAvatar("setupAvatar","");$("profileFile").value="";
       setAuthState(false); showLoginView(true); renderMonthFilter(); renderAccounts(); toast('Logout','Logged out');
     },
-    async acceptSession(res){
-      S.loginUser=norm(res.user); S.agency=norm(res.agency); S.csrfToken=norm(res.csrfToken);
-      S.sessionExpiresAt=Number(res.expiresAt||0); S.authenticated=true;
-      S.profileImage=validAvatar(res.profileImage)?res.profileImage:"";
-      $("inUser").value=S.loginUser; $("inPass").value=""; persistUiState();
-      if(res.profileRequired || !S.profileImage){showProfileView(false);return;}
-      cacheAvatar(S.loginUser,S.profileImage);setAuthState(true);await UI.loadAccounts();
-    },
     async beginLogin(){
-      if(S.loginBusy) return;
       const user=norm($("inUser").value), pass=norm($("inPass").value);
       if(!user || !pass) return toast('Login','أدخل بيانات الدخول');
-      S.loginBusy=true; $("btnLogin").disabled=true; $("inUser").disabled=true; $("inPass").disabled=true;
-      try{
-        const res=await API.startAuth(user,pass);
-        if(!res.ok) return toast('Login',res.error||'Unauthorized');
-        await UI.acceptSession(res); if(S.profileImage) toast('Login','Authenticated');
-      }finally{S.loginBusy=false;$("btnLogin").disabled=false;$("inUser").disabled=false;$("inPass").disabled=false;}
+      const res=await API.startAuth(user,pass);
+      if(!res.ok) return toast('Login',res.error||'Unauthorized');
+      S.loginUser = norm(res.user || user);
+      S.agency = norm(res.agency || '');
+      S.csrfToken = norm(res.csrfToken);
+      S.sessionExpiresAt = Number(res.expiresAt || 0);
+      persistUiState();
+      setAuthState(true);
+      await UI.loadAccounts();
+      toast('Login','Authenticated');
     },
     async restoreAuth(){
-      S.loginBusy=true; $("btnLogin").disabled=true;
-      try{
-        const res=await API.session();
-        if(!res.ok || !res.authenticated){ setAuthState(false); return; }
-        await UI.acceptSession(res);
-      }finally{S.loginBusy=false;$("btnLogin").disabled=false;}
-    },
-    async chooseProfile(){
-      if(S.profileBusy) return;
-      S.profileBusy=true; S.profileDraft=""; $("btnSaveProfile").disabled=true; $("profileFile").disabled=true;$("btnCancelProfile").disabled=true;$("btnProfileLogout").disabled=true;$("profileError").textContent="";
-      try{
-        S.profileDraft=await prepareProfilePhoto($("profileFile").files[0]);
-        setAvatar("setupAvatar",S.profileDraft);$("profilePlaceholder").classList.add("hidden");
-      }catch(e){$("profileError").textContent=e.message||"تعذر قراءة الصورة";setAvatar("setupAvatar",S.profileImage);$("profilePlaceholder").classList.toggle("hidden",validAvatar(S.profileImage));}
-      finally{S.profileBusy=false;$("profileFile").disabled=false;$("btnCancelProfile").disabled=false;$("btnProfileLogout").disabled=false;$("btnSaveProfile").disabled=!S.profileDraft;}
-    },
-    async saveProfile(){
-      if(S.profileBusy||!validAvatar(S.profileDraft))return;
-      S.profileBusy=true;$("btnSaveProfile").disabled=true;$("profileFile").disabled=true;$("btnCancelProfile").disabled=true;$("btnProfileLogout").disabled=true;$("profileError").textContent="";
-      try{
-        const res=await API.saveProfile(S.profileDraft);
-        if(!res.ok||!validAvatar(res.profileImage)){ $("profileError").textContent=res.error||"تعذر حفظ الصورة";return; }
-        S.profileImage=res.profileImage;cacheAvatar(S.loginUser,S.profileImage);S.profileDraft="";
-        setAuthState(true);await UI.loadAccounts();toast('Profile','تم حفظ الصورة الشخصية');
-      }finally{S.profileBusy=false;$("profileFile").disabled=false;$("btnCancelProfile").disabled=false;$("btnProfileLogout").disabled=false;$("btnSaveProfile").disabled=!S.profileDraft;}
+      const res=await API.session();
+      if(!res.ok || !res.authenticated){ setAuthState(false); return; }
+      S.csrfToken = norm(res.csrfToken);
+      S.loginUser = norm(res.user);
+      S.agency = norm(res.agency);
+      S.sessionExpiresAt = Number(res.expiresAt || 0);
+      $("inUser").value = S.loginUser;
+      setAuthState(true);
+      await UI.loadAccounts();
     },
     async loadAccounts(){
-      const res=await API.accounts();
-      if(!res.ok){
-        if(res.code==="PROFILE_REQUIRED"){S.profileImage="";S.accounts=[];showProfileView(false);}
-        return toast('Accounts',res.error||'Failed');
-      }
+      const res=await API.accounts(); if(!res.ok) return toast('Accounts',res.error||'Failed');
       S.accounts=Array.isArray(res.accounts)?res.accounts:[];
       if(res.agency) S.agency = norm(res.agency);
       renderMonthFilter(); updateSessionInfo(); renderAccounts(); persistUiState();
@@ -613,13 +511,6 @@ tbody tr:hover{background:#fbfdff}
 
   window.UI = UI;
   $("btnLogin").onclick=UI.beginLogin;
-  $("inUser").addEventListener('input',refreshLoginAvatar);
-  $("inPass").addEventListener('input',refreshLoginAvatar);
-  $("profileFile").onchange=UI.chooseProfile;
-  $("btnSaveProfile").onclick=UI.saveProfile;
-  $("btnProfileLogout").onclick=UI.logout;
-  $("btnChangeProfile").onclick=()=>showProfileView(true);
-  $("btnCancelProfile").onclick=()=>{if(!S.profileBusy&&S.profileImage){S.profileDraft="";setAuthState(true);}};
   $("inPass").addEventListener('keydown', (e)=>{ if(e.key==="Enter") UI.beginLogin(); });
   $("inUser").addEventListener('keydown', (e)=>{ if(e.key==="Enter") UI.beginLogin(); });
   $("btnLogout").onclick=UI.logout;
@@ -634,14 +525,7 @@ tbody tr:hover{background:#fbfdff}
   $("selMonthFilter").addEventListener('change', (e)=>{ S.monthFilter=e.target.value||currentMonthKey(); if(S.monthFilter!=="all" && S.monthFilter!==currentMonthKey()) $("selStatusFilter").value=""; persistUiState(); renderAccounts(); });
 
   restoreUiState(); if(!S.monthFilter) S.monthFilter=currentMonthKey(); setAuthState(false); showLoginView(false); UI.restoreAuth().catch(()=>{});
-  setInterval(()=>{
-    if(!S.authenticated)return;
-    if(S.sessionExpiresAt && Date.now()>=S.sessionExpiresAt && !S.profileBusy){
-      S.csrfToken="";S.sessionExpiresAt=0;S.profileImage="";S.profileDraft="";S.accounts=[];S.agency="";S.loginUser="";
-      setAvatar("sidebarAvatar","");setAvatar("setupAvatar","");$("profileFile").value="";
-      setAuthState(false);showLoginView(true);renderAccounts();toast('Session','انتهت الجلسة، سجل الدخول مرة أخرى');
-    }else updateSessionInfo();
-  }, 1000);
+  setInterval(()=>{ if(S.authenticated) updateSessionInfo(); }, 30000);
 })();
 </script>
 </body>
