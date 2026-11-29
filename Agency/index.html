@@ -239,7 +239,6 @@ tbody tr:hover{background:#fbfdff}
     <div class="modalFt">
       <button class="btn" onclick="UI.closeOne()">Cancel</button>
       <button class="btn primary" id="btnSaveOne">Save</button>
-      <button class="btn danger hidden" id="btnDeleteOne">Request Delete</button>
     </div>
   </div>
 </div>
@@ -456,11 +455,11 @@ tbody tr:hover{background:#fbfdff}
       if(res.agency) S.agency = norm(res.agency);
       renderMonthFilter(); updateSessionInfo(); renderAccounts(); persistUiState();
     },
-    openAddOne(){ if(!S.agency) return toast('Account','سجل الدخول أولاً'); UI._oneMode="add"; $("passportRequestHint").classList.add("hidden"); $("emailRequestHint").classList.add("hidden"); $("btnDeleteOne").classList.add("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:"",passport:""}; $("oneTitle").textContent='Add Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=''; $("onePass").value=''; $("onePassport").value=''; $("oneStatus").value='Pending'; $("oneType").value=''; $("modalOne").classList.add('show'); },
+    openAddOne(){ if(!S.agency) return toast('Account','سجل الدخول أولاً'); UI._oneMode="add"; $("passportRequestHint").classList.add("hidden"); $("emailRequestHint").classList.add("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:"",passport:""}; $("oneTitle").textContent='Add Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=''; $("onePass").value=''; $("onePassport").value=''; $("oneStatus").value='Pending'; $("oneType").value=''; $("modalOne").classList.add('show'); },
     openEdit(emailEnc, passportEnc){
       const email=decodeURIComponent(emailEnc||''), passport=decodeURIComponent(passportEnc||'');
       const a=S.accounts.find(x=>normEmail(x.email)===normEmail(email)&&normPassport(x.passport)===normPassport(passport)); if(!a) return;
-      UI._oneMode="edit"; $("passportRequestHint").classList.remove("hidden"); $("emailRequestHint").classList.remove("hidden"); $("btnDeleteOne").classList.remove("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:a.email,passport:a.passport}; $("oneTitle").textContent='Edit Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=a.email||''; $("onePass").value=a.password||''; $("onePassport").value=a.passport||''; $("oneStatus").value=statusValue(a.status); $("oneType").value=typeValue(a.type); $("modalOne").classList.add('show');
+      UI._oneMode="edit"; $("passportRequestHint").classList.remove("hidden"); $("emailRequestHint").classList.remove("hidden"); $("oneStatusField").classList.add("hidden"); $("oneTypeField").classList.add("hidden"); UI._oneMatch={email:a.email,passport:a.passport}; $("oneTitle").textContent='Edit Account'; $("oneSub").textContent=S.agency; $("oneEmail").value=a.email||''; $("onePass").value=a.password||''; $("onePassport").value=a.passport||''; $("oneStatus").value=statusValue(a.status); $("oneType").value=typeValue(a.type); $("modalOne").classList.add('show');
     },
     closeOne(){ $("modalOne").classList.remove('show'); },
     async saveOne(){
@@ -478,7 +477,7 @@ tbody tr:hover{background:#fbfdff}
       if((!edit||passwordChanged)&&!payload.password) return toast('Account','Password مطلوب');
       if(requested&&passwordChanged) return toast('Account','احفظ Password وحده أولاً، ثم أرسل طلب تغيير Email أو Passport.');
       if(requested&&!confirm('إرسال طلب التغيير إلى Owner عبر Telegram؟ لن يتغير Email أو Passport حتى ينفذه Owner.')) return;
-      UI._savingOne=true; $("btnSaveOne").disabled=true; $("btnDeleteOne").disabled=true;
+      UI._savingOne=true; $("btnSaveOne").disabled=true;
       try {
         const res=edit?await API.editAccount({...payload,matchEmail:match.email,matchPassport:match.passport}):await API.addAccount(payload);
         if(!res.ok) return toast('Account',res.error||'Failed');
@@ -489,14 +488,7 @@ tbody tr:hover{background:#fbfdff}
           return;
         }
         UI.closeOne(); await UI.loadAccounts(); toast('Account','تم الحفظ');
-      } finally { UI._savingOne=false; $("btnSaveOne").disabled=false; $("btnDeleteOne").disabled=false; }
-    },
-    async deleteOne(){
-      if(UI._oneMode!=="edit"||UI._savingOne) return;
-      const match={...UI._oneMatch};
-      $("btnDeleteOne").disabled=true;
-      try { if(await UI.del(encodeURIComponent(match.email),encodeURIComponent(match.passport))) UI.closeOne(); }
-      finally { $("btnDeleteOne").disabled=false; }
+      } finally { UI._savingOne=false; $("btnSaveOne").disabled=false; }
     },
     _deleteRequests: new Set(),
     async del(emailEnc, passportEnc){
@@ -543,7 +535,6 @@ tbody tr:hover{background:#fbfdff}
   $("btnParse").onclick=UI.parseBulk;
   $("btnBulkAdd").onclick=UI.bulkAdd;
   $("btnSaveOne").onclick=UI.saveOne;
-  $("btnDeleteOne").onclick=UI.deleteOne;
   $("inSearch").addEventListener('input', renderAccounts);
   $("selStatusFilter").addEventListener('change', renderAccounts);
   $("selMonthFilter").addEventListener('change', (e)=>{ S.monthFilter=e.target.value||currentMonthKey(); if(S.monthFilter!=="all" && S.monthFilter!==currentMonthKey()) $("selStatusFilter").value=""; persistUiState(); renderAccounts(); });
