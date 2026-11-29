@@ -148,10 +148,6 @@ tbody tr:hover{background:#fbfdff}
       </div>
       <div class="sidebarMeta">
         <div class="sidebarStat">
-          <b id="sessionUser">—</b>
-          <span>User</span>
-        </div>
-        <div class="sidebarStat">
           <b id="sessionAgency">—</b>
           <span>Agency</span>
         </div>
@@ -180,7 +176,6 @@ tbody tr:hover{background:#fbfdff}
           <div class="panelHead">
             <div></div>
             <div class="actions">
-              <button class="btn" id="btnBulk" disabled>Bulk Paste</button>
               <button class="btn primary" id="btnAddOne" disabled>Add Account</button>
             </div>
           </div>
@@ -271,7 +266,6 @@ tbody tr:hover{background:#fbfdff}
 (() => {
   const API_BASE = (document.body?.dataset?.apiBase || "https://api.italiaservizi.site").replace(/\/$/, "");
   const AGENCY_BASE = API_BASE + "/agency";
-  document.querySelectorAll(".apiHost").forEach((el)=>el.textContent = API_BASE);
   const STORAGE_KEY = "agency-panel-safe-ui:v2";
   const VALID_STATUSES = ["Done","In Progress","Rejected","Pending"];
   const STATUS_PRIORITY = {"Done":0,"In Progress":1,"Rejected":2,"Pending":3};
@@ -301,7 +295,6 @@ tbody tr:hover{background:#fbfdff}
   }
 
   function updateSessionInfo(){
-    $("sessionUser").textContent = S.loginUser || "—";
     $("sessionAgency").textContent = S.agency || "—";
     $("fixedAgency").value = S.agency || "—";
     $("sessionState").textContent = S.authenticated ? "Active" : "Inactive";
@@ -316,7 +309,7 @@ tbody tr:hover{background:#fbfdff}
   function setAuthState(authed){
     S.authenticated = !!authed;
     $("btnLogout").disabled = !authed;
-    ["btnRefresh","btnBulk","btnAddOne","fixedAgency","inSearch","selStatusFilter","selMonthFilter"].forEach(id=>$(id).disabled=!authed);
+    ["btnRefresh","btnAddOne","fixedAgency","inSearch","selStatusFilter","selMonthFilter"].forEach(id=>$(id).disabled=!authed);
     $("pillText").textContent = authed ? "Authenticated" : "Secure Session";
     $("authState").textContent = authed ? "Agency" : "Guest";
     $("appShell").classList.toggle("hidden", !authed);
@@ -511,7 +504,6 @@ tbody tr:hover{background:#fbfdff}
   $("inUser").addEventListener('keydown', (e)=>{ if(e.key==="Enter") UI.beginLogin(); });
   $("btnLogout").onclick=UI.logout;
   $("btnRefresh").onclick=UI.loadAccounts;
-  $("btnBulk").onclick=UI.openBulk;
   $("btnAddOne").onclick=UI.openAddOne;
   $("btnParse").onclick=UI.parseBulk;
   $("btnBulkAdd").onclick=UI.bulkAdd;
