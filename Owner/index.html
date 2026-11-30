@@ -115,6 +115,75 @@ tbody tr:hover{background:#fbfdff}
 .sessionLine span{font-size:12px;color:var(--muted)}
 .sessionLine b{font-size:13px}
 
+
+/* Responsive Owner layout: desktop tables, compact cards on phones/tablets. */
+.shell{grid-template-columns:300px minmax(0,1fr)}
+.shell > *,main,.panel,.subcard,.sectionGrid,.stack,.tablewrap,.filters > *,.grid2 > *,.grid4 > *,.field,.auth-wrap{min-width:0}
+.sidebarStat b,.sessionLine b,#oneSub,.brand p,.auth-brand p,.list li,.toast{overflow-wrap:anywhere}
+.brand > div:last-child,.auth-brand > div:last-child{min-width:0}
+.logo{flex-shrink:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal{padding:clamp(10px,3vw,20px);overflow-y:auto;overscroll-behavior:contain}
+.modal .box{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);min-width:0}
+.modalHd,.modalFt{flex-shrink:0}
+.modalBd{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:1150px){.shell{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){
+  .app{padding:12px;max-width:100%}
+  .shell,.sectionGrid,.stack{gap:12px}
+  .card{border-radius:16px;backdrop-filter:none}
+  .sidebar,.panel,.subcard,.topbar{padding:12px}
+  .brand{padding:0 0 10px}.brand h1{font-size:19px}
+  .brand .logo{width:40px;height:40px;border-radius:14px}
+  .badgeRow{gap:6px;margin-bottom:10px}
+  .chip,.pill{padding:6px 9px}
+  .sidebarMeta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+  .sidebarStat{padding:12px;display:flex;flex-direction:column;justify-content:center}
+  .sidebarStat b{font-size:19px}
+  .sessionBox{margin:0;gap:6px}
+  .sessionLine{padding:8px;gap:6px;flex-wrap:wrap;border-radius:12px}
+  .sideActions{grid-column:1/-1}
+  .topbar{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px}
+  .topbar .tabs,.topbar .actions,.panelHead .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+  .panelHead{margin-bottom:12px;gap:0;flex-direction:column;align-items:stretch}
+  .panelHead > div:empty,.subHead > div:empty{display:none}
+  .subHead{flex-wrap:wrap;gap:8px}
+  .subHead > .btn,.subHead > select{width:100%;max-width:none!important}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .filters > :nth-child(-n+2),.filters > :last-child{grid-column:1/-1}
+  .input,input,select,textarea{font-size:16px;min-height:44px;padding:10px 12px;border-radius:12px;min-width:0;max-width:100%}
+  .btn,.tabbtn{min-height:44px;min-width:0;padding:10px 12px;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+  .tablewrap{border:0;overflow:visible;background:transparent}
+  table,tbody{display:block;min-width:0;width:100%}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  tbody{display:grid;gap:10px}
+  tbody tr{display:grid;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+  tbody td{display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr);align-items:center;gap:10px;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:end;padding:9px 0;font-size:13px}
+  tbody td[data-label]::before{content:attr(data-label);color:var(--muted);font:700 12px var(--sans);text-align:start}
+  tbody td[data-label="Email"],tbody td[data-label="Passport"],tbody td[data-label="Password"],tbody td[data-label="ID"]{direction:ltr;grid-template-columns:minmax(0,1fr) minmax(70px,auto);text-align:left}
+  tbody td[data-label="Email"]::before,tbody td[data-label="Passport"]::before,tbody td[data-label="Password"]::before,tbody td[data-label="ID"]::before{grid-column:2;grid-row:1;text-align:right}
+  tbody td[data-label="Email"] > .cellValue,tbody td[data-label="Passport"] > .cellValue,tbody td[data-label="Password"] > .cellValue,tbody td[data-label="ID"] > .cellValue{grid-column:1;grid-row:1}
+  tbody td > *{min-width:0;max-width:100%}
+  tbody td:last-child{border-bottom:0}
+  tbody td[data-label="Actions"]{display:block}
+  tbody td[data-label="Actions"]::before{display:block;margin-bottom:8px}
+  tbody td .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  tbody td .row > .btn:last-child:nth-child(odd),tbody td .row > .tag,tbody td .row > .muted{grid-column:1/-1}
+  tbody td[colspan]{display:block;text-align:center;padding:20px 8px}
+  .status,.tag{justify-self:end;max-width:100%;white-space:normal;gap:5px;overflow-wrap:anywhere}
+  .dot{flex-shrink:0}
+  .auth-shell{min-height:100vh;min-height:100dvh;padding:16px}
+  .auth-card{padding:20px;border-radius:20px}
+  .auth-brand{margin-bottom:16px}
+  .modal .box{border-radius:18px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  .modalHd,.modalBd,.modalFt{padding:12px}
+  .modalBd .grid2,.modalBd .grid4{grid-template-columns:minmax(0,1fr);gap:0}
+  .modalFt{gap:8px}.modalFt .btn{flex:1 1 90px}
+  .toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:none}
+}
+@media(max-width:350px){.app{padding:8px}.sidebar,.panel,.subcard,.topbar{padding:10px}.sidebarMeta,.filters{grid-template-columns:minmax(0,1fr)}.btn,.tabbtn{padding:8px 10px}.topbar .actions{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:480px){.auth-shell{align-items:flex-start}.modalHd,.modalFt{padding-block:8px}.modal .box{max-height:calc(100dvh - 24px)}}
+
 </style>
 </head>
 <body>
@@ -257,7 +326,7 @@ tbody tr:hover{background:#fbfdff}
               <thead>
                 <tr><th>#</th><th>Agency</th><th>Email</th><th>Password</th><th>Passport</th><th>Status</th><th>Type</th><th>Manager</th><th>Actions</th></tr>
               </thead>
-              <tbody id="tbody"><tr><td colspan="8" class="empty">—</td></tr></tbody>
+              <tbody id="tbody"><tr><td colspan="9" class="empty">—</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -557,12 +626,12 @@ const API = {
     const tb=$("managersTbody");
     if(!S.managers.length){ tb.innerHTML='<tr><td colspan="6" class="muted" style="padding:16px">لا يوجد مديرون</td></tr>'; renderManagerQueue(); return; }
     tb.innerHTML=S.managers.map((m,i)=>`<tr>
-      <td>${i+1}</td>
-      <td class="mono">${escapeHtml(m.id)}</td>
-      <td>${escapeHtml(m.name)}</td>
-      <td>${m.desiredCount}</td>
-      <td>${m.assignedCount||0}</td>
-      <td><div class="row">
+      <td data-label="#">${i+1}</td>
+      <td data-label="ID" class="mono"><span class="cellValue">${escapeHtml(m.id)}</span></td>
+      <td data-label="Name">${escapeHtml(m.name)}</td>
+      <td data-label="Limit">${m.desiredCount}</td>
+      <td data-label="Selected">${m.assignedCount||0}</td>
+      <td data-label="Actions"><div class="row">
         <button class="btn" onclick="UI.editManager('${encodeURIComponent(m.id)}')">Edit</button>
         <button class="btn danger" onclick="UI.deleteManager('${encodeURIComponent(m.id)}')">Delete</button>
       </div></td>
@@ -594,15 +663,15 @@ const API = {
         else managerAction = `<button class="btn good" onclick="UI.managerSelect('${encodeURIComponent(selectedManagerId)}','${encodeURIComponent(a.agency||S.agencySelected)}','${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Select</button>`;
       }
       return `<tr>
-        <td class="mono">${i+1}</td>
-        <td class="mono">${escapeHtml(a.agency||S.agencySelected)}</td>
-        <td class="mono">${escapeHtml(a.email||"")}</td>
-        <td class="mono">${escapeHtml(maskPassword(a.password||""))}</td>
-        <td class="mono">${escapeHtml(a.passport||"")}</td>
-        <td><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
-        <td>${typeBadge}</td>
-        <td>${assignedBadge}</td>
-        <td><div class="row">
+        <td data-label="#" class="mono">${i+1}</td>
+        <td data-label="Agency" class="mono">${escapeHtml(a.agency||S.agencySelected)}</td>
+        <td data-label="Email" class="mono"><span class="cellValue">${escapeHtml(a.email||"")}</span></td>
+        <td data-label="Password" class="mono"><span class="cellValue">${escapeHtml(maskPassword(a.password||""))}</span></td>
+        <td data-label="Passport" class="mono"><span class="cellValue">${escapeHtml(a.passport||"")}</span></td>
+        <td data-label="Status"><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
+        <td data-label="Type">${typeBadge}</td>
+        <td data-label="Manager">${assignedBadge}</td>
+        <td data-label="Actions"><div class="row">
           <button class="btn" onclick="UI.openEdit('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Edit</button>
           <button class="btn danger" onclick="UI.del('${encodeURIComponent(a.email||"")}','${encodeURIComponent(a.passport||"")}')">Delete</button>
           ${managerAction}
@@ -618,12 +687,12 @@ const API = {
     const queue=(manager.queue||[]).slice().sort((a,b)=> (STATUS_PRIORITY[statusValue(a.status)]-STATUS_PRIORITY[statusValue(b.status)]) || String(a.agency).localeCompare(String(b.agency)));
     if(!queue.length){ tb.innerHTML='<tr><td colspan="6" class="muted" style="padding:16px">لا توجد حسابات مختارة</td></tr>'; return; }
     tb.innerHTML=queue.map((a,i)=>`<tr>
-      <td>${i+1}</td>
-      <td class="mono">${escapeHtml(a.agency||"")}</td>
-      <td class="mono">${escapeHtml(a.email||"")}</td>
-      <td class="mono">${escapeHtml(a.passport||"")}</td>
-      <td><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
-      <td><div class="row">
+      <td data-label="#">${i+1}</td>
+      <td data-label="Agency" class="mono">${escapeHtml(a.agency||"")}</td>
+      <td data-label="Email" class="mono"><span class="cellValue">${escapeHtml(a.email||"")}</span></td>
+      <td data-label="Passport" class="mono"><span class="cellValue">${escapeHtml(a.passport||"")}</span></td>
+      <td data-label="Status"><span class="status ${statusClass(statusValue(a.status))}"><span class="dot"></span>${escapeHtml(statusValue(a.status))}</span></td>
+      <td data-label="Actions"><div class="row">
         <button class="btn" onclick="UI.managerSetStatus('${encodeURIComponent(manager.id)}','${encodeURIComponent(a.agency)}','${encodeURIComponent(a.email)}','${encodeURIComponent(a.passport)}','In Progress')">In Progress</button>
         <button class="btn warn" onclick="UI.managerSetStatus('${encodeURIComponent(manager.id)}','${encodeURIComponent(a.agency)}','${encodeURIComponent(a.email)}','${encodeURIComponent(a.passport)}','Pending')">Pending</button>
         <button class="btn good" onclick="UI.managerSetStatus('${encodeURIComponent(manager.id)}','${encodeURIComponent(a.agency)}','${encodeURIComponent(a.email)}','${encodeURIComponent(a.passport)}','Done')">Done</button>
