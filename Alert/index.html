@@ -2,31 +2,79 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>مراجعة الطلب</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px 16px 110px;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#17212b);font:16px system-ui,sans-serif}main{max-width:650px;margin:auto}h1{font-size:24px}p{line-height:1.6}.url{background:var(--tg-theme-secondary-bg-color,#f1f3f5);padding:16px;border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all;direction:ltr;text-align:left}button{font:inherit;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;color:var(--tg-theme-button-text-color,#fff);background:var(--tg-theme-button-color,#2481cc)}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}footer{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--tg-theme-bg-color,#fff)}footer button{display:block;width:100%;max-width:650px;margin:auto}small{color:var(--tg-theme-hint-color,#777)}
+:root{color-scheme:light dark;--bg:var(--tg-theme-bg-color,#f2f5f8);--text:var(--tg-theme-text-color,#172434);--muted:var(--tg-theme-hint-color,#657587);--panel:var(--tg-theme-secondary-bg-color,#e5ebf1);--accent:var(--tg-theme-button-color,#248acb);--accent-text:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}main{width:100%;max-width:620px;margin:auto;padding:28px 18px 130px}.hero{text-align:center;padding:18px 0 26px}.symbol{width:66px;height:66px;margin:auto;border-radius:22px;background:var(--panel);display:grid;place-items:center;font-size:32px}h1{font-size:25px;margin:14px 0 7px}p{line-height:1.7;margin:7px 0}.muted{color:var(--muted);font-size:14px}.panel{padding:18px;border-radius:18px;background:var(--panel)}label{display:block;font-size:14px;font-weight:650;margin-bottom:10px}#url{display:block;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;user-select:all;font:14px/1.65 ui-monospace,monospace;color:var(--text);background:var(--bg);padding:12px;border-radius:10px;margin:0 0 12px;text-align:left}button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:12px 18px}button:disabled{opacity:.45;cursor:not-allowed}#copy{background:var(--bg);color:var(--text);width:100%}footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:14px 18px calc(14px + max(env(safe-area-inset-bottom),var(--tg-content-safe-area-inset-bottom,0px)));border-top:1px solid var(--panel)}#confirm{display:block;max-width:584px;margin:auto;width:100%;background:var(--accent);color:var(--accent-text);font-weight:700;font-size:17px}#status{min-height:24px;text-align:center;font-size:14px;color:var(--muted)}
 </style>
 </head>
-<body><main><h1>مراجعة الطلب</h1><p id="status" role="status">بانتظار التأكيد</p><small>الرابط الكامل</small><div id="url" class="url" dir="ltr"></div><div class="actions"><button id="copy" disabled>نسخ الرابط</button><button id="open" disabled>فتح الرابط</button></div><p><small>التأكيد يعني مراجعة الرابط فقط، ولا يعني إتمام تحقق الموقع أو الحجز.</small></p></main><footer><button id="confirm" disabled>تأكيد الطلب</button></footer>
+<body>
+<main>
+  <section class="hero"><div class="symbol" aria-hidden="true">↗</div><h1>مراجعة الطلب</h1><p class="muted" id="state">بانتظار التأكيد اليدوي</p></section>
+  <section class="panel"><label for="url">رابط الطلب الكامل</label><pre id="url" dir="ltr" tabindex="0">—</pre><button id="copy" type="button" disabled>نسخ الرابط</button></section>
+  <p class="muted">تأكد من الطلب في متصفحك قبل إرسال التأكيد. لا يعني هذا الزر اجتياز التحقق الأمني أو إتمام الحجز.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<footer><button id="confirm" type="button" disabled>✓ تأكيد الطلب</button></footer>
 <script>
-'use strict';
-const tg=window.Telegram?.WebApp;
-const params=new URLSearchParams(location.hash.slice(1));
-const id=params.get('rid');
-const raw=params.get('request');
-const status=document.getElementById('status');
-const view=document.getElementById('url');
-const confirm=document.getElementById('confirm');
-const copy=document.getElementById('copy');
-const open=document.getElementById('open');
-let valid=false;
-try{const u=new URL(raw);valid=Boolean(id&&/^[a-f0-9-]{36}$/i.test(id)&&u.protocol==='https:'&&!u.username&&!u.password);}catch{}
-tg?.ready();tg?.expand();
-if(valid){view.textContent=raw;copy.disabled=false;open.disabled=false;confirm.disabled=!tg?.sendData;}else{status.textContent='الطلب غير متوفر. افتح التطبيق من زر الطلب في البوت.';}
-copy.onclick=async()=>{try{await navigator.clipboard.writeText(raw);status.textContent='تم نسخ الرابط';}catch{status.textContent='يمكنك تحديد الرابط ونسخه يدوياً';}};
-open.onclick=()=>{if(valid){if(tg?.openLink)tg.openLink(raw);else window.open(raw,'_blank','noopener,noreferrer');}};
-confirm.onclick=()=>{if(!valid||!tg?.sendData)return;confirm.disabled=true;try{tg.sendData(JSON.stringify({action:'confirm',id}));status.textContent='تم إرسال طلب التأكيد';}catch{confirm.disabled=false;status.textContent='تعذر إرسال التأكيد. افتح التطبيق من لوحة مفاتيح البوت.';}};
-</script></body></html>
+(() => {
+  'use strict';
+  const tg = window.Telegram?.WebApp;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const request = params.get('request') || '';
+  const id = params.get('request_id') || '';
+  const output = document.getElementById('url');
+  const state = document.getElementById('state');
+  const status = document.getElementById('status');
+  const confirm = document.getElementById('confirm');
+  const copy = document.getElementById('copy');
+  let valid = false;
+  try {
+    const u = new URL(request);
+    valid = u.origin === 'https://validate.perfdrive.com' && !u.username && !u.password && /^[a-f0-9]{32}$/.test(id);
+  } catch {}
+  tg?.ready();
+  tg?.expand();
+  if (!valid) {
+    state.textContent = 'لم يتم العثور على طلب صالح';
+    status.textContent = 'افتح التطبيق من زر فتح الطلب داخل محادثة البوت.';
+    return;
+  }
+  output.textContent = request;
+  copy.disabled = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(request);
+      status.textContent = 'تم نسخ الرابط.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(output);
+      const selection = window.getSelection();
+      selection.removeAllRanges(); selection.addRange(range);
+      status.textContent = 'تم تحديد الرابط؛ يمكنك نسخه يدوياً.';
+    }
+  });
+  // Keyboard Mini Apps may have empty initData; do not require it.
+  const inTelegram = tg && tg.platform !== 'unknown' && tg.isVersionAtLeast('6.1');
+  if (!inTelegram) {
+    status.textContent = 'التأكيد متاح فقط عند فتح التطبيق من لوحة أزرار البوت.';
+    return;
+  }
+  confirm.disabled = false;
+  confirm.addEventListener('click', () => {
+    confirm.disabled = true;
+    status.textContent = 'جارٍ إرسال التأكيد إلى Telegram…';
+    try {
+      tg.sendData(JSON.stringify({ action: 'confirm', request_id: id }));
+    } catch {
+      confirm.disabled = false;
+      status.textContent = 'تعذر إرسال التأكيد. افتح التطبيق من زر البوت وحاول مجدداً.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
