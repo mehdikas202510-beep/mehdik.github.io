@@ -30,7 +30,7 @@ try {
 } catch (_) {}
 if (tg) { tg.ready(); tg.expand(); }
 if (request) {
-  document.getElementById('link').textContent = request.origin + '/…';
+  document.getElementById('link').textContent = request.href;
   open.disabled = false;
   open.addEventListener('click', () => {
     if (tg && tg.initData !== undefined && tg.platform !== 'unknown') tg.openLink(request.href);
