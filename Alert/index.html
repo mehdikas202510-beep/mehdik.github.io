@@ -1,49 +1,59 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Request Monitor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Perfdrive Monitor</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;margin:0;background:var(--tg-theme-bg-color,#101923);color:var(--tg-theme-text-color,#f0f5fb)}main{max-width:480px;margin:auto;padding:24px 18px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#258bd2;color:white;font-size:24px}h1{font-size:22px;margin:0}small{color:var(--tg-theme-hint-color,#99aabd)}section{background:var(--tg-theme-secondary-bg-color,#1c2a38);border-radius:16px;padding:20px;margin-bottom:16px}h2{font-size:19px;margin:8px 0}p{margin:8px 0;color:var(--tg-theme-hint-color,#99aabd)}.status{font-size:13px;color:#d5a23b;font-weight:700}button{width:100%;padding:15px;border:0;border-radius:12px;font:700 15px system-ui;cursor:pointer;margin-top:12px;background:var(--tg-theme-button-color,#258bd2);color:var(--tg-theme-button-text-color,#fff)}button.confirm{background:#16864c;color:#fff}button:disabled{opacity:.45;cursor:default}#link{overflow-wrap:anywhere;font-size:13px}footer{font-size:12px;color:var(--tg-theme-hint-color,#99aabd);text-align:center;margin-top:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f5f8);color:var(--tg-theme-text-color,#182435);font:16px/1.65 system-ui,sans-serif}main{max-width:480px;margin:auto;padding:24px 18px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:48px;height:48px;border-radius:15px;background:#229ed9;color:#fff;display:grid;place-items:center;font-size:25px}h1{font-size:20px;line-height:1.3;margin:0}small,p{color:var(--tg-theme-hint-color,#66758a)}section{background:var(--tg-theme-secondary-bg-color,#fff);padding:20px;border-radius:18px;margin:14px 0}h2{font-size:21px;margin:8px 0}button{font:inherit;font-weight:700;width:100%;border:0;border-radius:13px;padding:15px;margin:8px 0;cursor:pointer;background:var(--tg-theme-button-color,#229ed9);color:var(--tg-theme-button-text-color,#fff)}button.secondary{background:transparent;border:1px solid var(--tg-theme-hint-color,#aab4c0);color:var(--tg-theme-text-color,#182435)}button:disabled{opacity:.45;cursor:default}#status{font-size:14px;color:var(--tg-theme-hint-color,#66758a)}[hidden]{display:none!important}
 </style>
 </head>
 <body><main>
-<header><div class="logo" aria-hidden="true">↗</div><div><h1>Request Monitor</h1><small>Telegram Mini App</small></div></header>
-<section><div class="status" id="status">REQUEST DETECTED</div><h2>Open request</h2><p id="link">No request link available.</p><button id="open" disabled>OPEN REQUEST ↗</button></section>
-<section><h2>Confirmation</h2><p>Confirm only after reviewing the request. This sends OK; it does not verify the website's security check.</p><button class="confirm" id="confirm" disabled>CONFIRM ✓</button><p id="feedback" role="status" aria-live="polite"></p></section>
-<footer>Request Monitor · Mini App</footer>
+<header><div class="logo">◉</div><div><h1>Perfdrive Monitor</h1><small>Telegram Mini App</small></div></header>
+<section><small>آخر إشعار عند فتح اللوحة</small><h2 id="heading">لوحة التحكم</h2><p id="details">افتح اللوحة من زر البوت.</p></section>
+<section id="actions" hidden><h2>تأكيد العودة</h2><p>أكمل التحقق المطلوب في الموقع بالطريقة العادية قبل إرسال التأكيد. لا تقوم هذه اللوحة بإجراء التحقق.</p><button id="confirm">تأكيد — OK</button></section>
+<button class="secondary" id="close">إغلاق اللوحة</button><p id="status" role="status"></p><p>الحالة المعروضة لقطة من وقت إنشاء الزر وليست مراقبة حية.</p>
 </main>
 <script>
-'use strict';
-const tg = window.Telegram?.WebApp;
-const open = document.getElementById('open');
-const confirm = document.getElementById('confirm');
-const feedback = document.getElementById('feedback');
-const params = new URLSearchParams(location.hash.slice(1));
-let request;
-try {
-  const candidate = new URL(params.get('request'));
-  if (candidate.origin === 'https://validate.perfdrive.com' && !candidate.username && !candidate.password) request = candidate;
-} catch (_) {}
-if (tg) { tg.ready(); tg.expand(); }
-if (request) {
-  document.getElementById('link').textContent = request.href;
-  open.disabled = false;
-  open.addEventListener('click', () => {
-    if (tg && tg.initData !== undefined && tg.platform !== 'unknown') tg.openLink(request.href);
-    else window.open(request.href, '_blank', 'noopener,noreferrer');
-  });
-} else { document.getElementById('status').textContent = 'NO VALID REQUEST'; }
-const inTelegram = Boolean(tg && tg.platform && tg.platform !== 'unknown' && typeof tg.sendData === 'function');
-if (inTelegram && request) {
-  confirm.disabled = false;
-  confirm.addEventListener('click', () => {
+(() => {
+  const tg = window.Telegram?.WebApp;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const mode = params.get('mode');
+  const session = params.get('session');
+  const heading = document.getElementById('heading');
+  const details = document.getElementById('details');
+  const status = document.getElementById('status');
+  const confirm = document.getElementById('confirm');
+  const inside = !!tg && tg.platform !== 'unknown';
+  if (tg) { tg.ready(); tg.expand(); }
+  if (mode === 'services') {
+    heading.textContent = '✅ تم تحميل Services';
+    details.textContent = 'هذا إشعار بتحميل الصفحة، وليس تأكيداً لتوفر موعد.';
+  } else if (mode === 'confirm' && /^[a-f0-9-]{36}$/i.test(session || '')) {
+    heading.textContent = 'تم رصد صفحة Perfdrive';
+    details.textContent = 'يمكنك إرسال تأكيد لهذه الجلسة فقط.';
+    document.getElementById('actions').hidden = false;
+  }
+  if (!inside) {
     confirm.disabled = true;
-    try { tg.sendData('OK'); feedback.textContent = 'Confirmation submitted to Telegram.'; }
-    catch (error) { confirm.disabled = false; feedback.textContent = 'Could not send confirmation. Open using the bot keyboard.'; }
+    status.textContent = 'افتح التطبيق من زر لوحة مفاتيح البوت داخل Telegram.';
+  }
+  confirm.addEventListener('click', () => {
+    if (!inside || mode !== 'confirm' || !/^[a-f0-9-]{36}$/i.test(session || '')) return;
+    confirm.disabled = true;
+    try {
+      tg.sendData(JSON.stringify({ v: 1, action: 'confirm', session }));
+      status.textContent = 'تم طلب إرسال التأكيد إلى البوت.';
+    } catch {
+      confirm.disabled = false;
+      status.textContent = 'تعذر إرسال التأكيد. افتح اللوحة من زر Reply Keyboard.';
+    }
   });
-} else if (!inTelegram) { feedback.textContent = 'Open this page from the bot keyboard to send a confirmation.'; }
-</script></body></html>
+  document.getElementById('close').addEventListener('click', () => {
+    if (inside) tg.close(); else status.textContent = 'يمكنك إغلاق علامة التبويب.';
+  });
+})();
+</script>
+</body>
+</html>
