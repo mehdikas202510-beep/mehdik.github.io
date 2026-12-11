@@ -21,7 +21,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
 <footer>
 <p id="status" role="status" aria-live="polite"></p>
 <button id="external" type="button" hidden>فتح الصفحة في المتصفح إذا لم تظهر</button>
-<button id="confirm" type="button" disabled>تأكيد الطلب</button>
+<button id="confirm" type="button" disabled>تأكيد جميع الطلبات</button>
 </footer>
 </div>
 <script>
@@ -63,11 +63,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
     return;
   }
   // Manual acknowledgement only; cross-origin frames cannot be inspected.
-  status.textContent = 'التأكيد يدوي بعد مراجعة الصفحة، ولا يثبت نجاح التحقق أو الحجز.';
+  status.textContent = 'يسجل الزر تأكيداً محلياً لكل الطلبات المعلّقة في التبويب عند الاستلام، ولا يثبت مراجعة كل صفحة أو نجاح التحقق أو الحجز.';
   confirm.disabled = false;
   confirm.addEventListener('click', () => {
     confirm.disabled = true;
-    status.textContent = 'جارٍ إرسال التأكيد اليدوي…';
+    status.textContent = 'جارٍ إرسال تأكيد جميع الطلبات…';
     try {
       tg.sendData(JSON.stringify({action:'confirm',request_id:id}));
     } catch {
