@@ -31,6 +31,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
   const params = new URLSearchParams(location.hash.slice(1));
   const request = params.get('request') || '';
   const id = params.get('request_id') || '';
+  const method = params.get('method') || 'UNKNOWN';
   const frame = document.getElementById('requestFrame');
   const status = document.getElementById('status');
   const confirm = document.getElementById('confirm');
@@ -47,9 +48,15 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
   }
   // Load the complete URL without changing its query or fragment.
   // The remote server may forbid embedding; do not bypass its restrictions.
-  frame.src = url.href;
-  frame.hidden = false;
-  external.hidden = false;
+  // An iframe always navigates using GET. Never replay a POST or unknown method.
+  if (method === 'GET') {
+    frame.src = url.href;
+    frame.hidden = false;
+    external.hidden = false;
+  } else {
+    frame.hidden = true;
+    external.hidden = true;
+  }
   external.addEventListener('click', () => {
     try {
       if (tg && tg.platform !== 'unknown') tg.openLink(url.href);
@@ -63,7 +70,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
     return;
   }
   // Manual acknowledgement only; cross-origin frames cannot be inspected.
-  status.textContent = 'التأكيد يدوي بعد مراجعة الصفحة، ولا يثبت نجاح التحقق أو الحجز.';
+  status.textContent = method === 'GET'
+    ? 'التأكيد يدوي لآخر طلب فقط، ولا يثبت نجاح التحقق أو الحجز.'
+    : 'طريقة الطلب: ' + method + ' — لا يمكن إعادة عرض هذا الطلب داخل iframe دون تغيير طريقة HTTP. أكّد فقط بعد مراجعته في المتصفح الأصلي.';
   confirm.disabled = false;
   confirm.addEventListener('click', () => {
     confirm.disabled = true;
