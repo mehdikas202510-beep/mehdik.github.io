@@ -63,11 +63,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}if
     return;
   }
   // Manual acknowledgement only; cross-origin frames cannot be inspected.
-  status.textContent = 'راجع الصفحة يدوياً. إذا وصل طلب أحدث، فلن يُقبل تأكيد هذا الطلب. التأكيد لا يثبت نجاح التحقق أو الحجز.';
+  status.textContent = 'راجع الصفحة ثم أكّد الطلب الحالي. إذا وصل طلب أحدث، فلن يُقبل تأكيد هذا الطلب القديم.';
   confirm.disabled = false;
   confirm.addEventListener('click', () => {
     confirm.disabled = true;
-    status.textContent = 'جارٍ إرسال التأكيد اليدوي…';
+    status.textContent = 'جارٍ إرسال التأكيد…';
     try {
       tg.sendData(JSON.stringify({action:'confirm',request_id:id}));
     } catch {
